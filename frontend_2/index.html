@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog App</title>
+
+  <style>
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .edit-btn {
+      background: orange;
+    }
+
+    .edit-btn:hover {
+      background: darkorange;
+    }
+
+    .post {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    .author {
+      color: gray;
+      font-size: 14px;
+    }
+
+  </style>
+
+</head>
+<body>
+
+  <div class="container">
+
+    <h1>Blog App</h1>
+
+    <!-- FORM -->
+    <form id="postForm">
+
+      <input
+        type="text"
+        id="title"
+        placeholder="Enter blog title"
+        required
+      >
+
+      <textarea
+        id="content"
+        rows="5"
+        placeholder="Write content..."
+        required
+      ></textarea>
+
+      <input
+        type="text"
+        id="author"
+        placeholder="Author"
+        required
+      >
+
+      <button type="submit" id="submitBtn">
+        Create Post
+      </button>
+
+    </form>
+
+    <!-- LOAD POSTS -->
+    <button id="loadPosts">
+      Load Posts
+    </button>
+
+    <!-- POSTS -->
+    <div id="postsContainer"></div>
+
+  </div>
+
+  <script>
+
+    // =========================================
+    // API URL
+    // =========================================
+    const API_URL =
+      "http://localhost:4566/restapis/fdqcgybsxd/blogify/_user_request_/posts";
+
+    const form = document.getElementById("postForm");
+
+    const postsContainer =
+      document.getElementById("postsContainer");
+
+    const loadButton =
+      document.getElementById("loadPosts");
+
+    const submitBtn =
+      document.getElementById("submitBtn");
+
+    // =========================================
+    // EDIT MODE VARIABLES
+    // =========================================
+    let editMode = false;
+
+    let currentPostId = null;
+
+    let currentCreatedAt = null;
+
+    // =========================================
+    // CREATE OR UPDATE POST
+    // =========================================
+    form.addEventListener("submit", async (e) => {
+
+      e.preventDefault();
+
+      // =====================================
+      // CREATE NEW POST
+      // =====================================
+      if (!editMode) {
+
+        const postData = {
+
+          postId: "post-" + Date.now(),
+
+          created_at: new Date().toISOString(),
+
+          title: document.getElementById("title").value,
+
+          content: document.getElementById("content").value,
+
+          author: document.getElementById("author").value
+        };
+
+        try {
+
+          const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(postData)
+
+          });
+
+          const data = await response.json();
+
+          console.log(data);
+
+          alert("Post created successfully!");
+
+          form.reset();
+
+          loadPosts();
+
+        } catch (error) {
+
+          console.error(error);
+
+        }
+
+      }
+
+      // =====================================
+      // UPDATE EXISTING POST
+      // =====================================
+      else {
+
+        const updatedPost = {
+
+          postId: currentPostId,
+
+          created_at: currentCreatedAt,
+
+          title: document.getElementById("title").value,
+
+          content: document.getElementById("content").value,
+
+          author: document.getElementById("author").value
+        };
+
+        try {
+
+          const response = await fetch(API_URL, {
+
+            method: "PUT",
+
+            headers: {
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(updatedPost)
+
+          });
+
+          const data = await response.json();
+
+          console.log(data);
+
+          alert("Post updated successfully!");
+
+          form.reset();
+
+          editMode = false;
+
+          currentPostId = null;
+
+          currentCreatedAt = null;
+
+          submitBtn.innerText = "Create Post";
+
+          loadPosts();
+
+        } catch (error) {
+
+          console.error(error);
+
+        }
+
+      }
+
+    });
+
+    // =========================================
+    // LOAD POSTS
+    // =========================================
+    loadButton.addEventListener("click", loadPosts);
+
+    async function loadPosts() {
+
+      try {
+
+        const response = await fetch(API_URL);
+
+        const data = await response.json();
+
+        const posts = data.items;
+
+        postsContainer.innerHTML = "";
+
+        posts.forEach(post => {
+
+          const postElement =
+            document.createElement("div");
+
+          postElement.classList.add("post");
+
+          postElement.innerHTML = `
+
+            <h3>${post.title}</h3>
+
+            <p>${post.content}</p>
+
+            <p class="author">
+              By: ${post.author}
+            </p>
+
+            <button
+              class="edit-btn"
+              onclick='editPost(
+                "${post.postId}",
+                "${post.created_at}",
+                ${JSON.stringify(post.title)},
+                ${JSON.stringify(post.content)},
+                ${JSON.stringify(post.author)}
+              )'
+            >
+              Edit
+            </button>
+
+          `;
+
+          postsContainer.appendChild(postElement);
+
+        });
+
+      } catch (error) {
+
+        console.error("Error loading posts:", error);
+
+      }
+
+    }
+
+    // =========================================
+    // EDIT POST
+    // =========================================
+    function editPost(
+      postId,
+      created_at,
+      title,
+      content,
+      author
+    ) {
+
+      editMode = true;
+
+      currentPostId = postId;
+
+      currentCreatedAt = created_at;
+
+      document.getElementById("title").value = title;
+
+      document.getElementById("content").value = content;
+
+      document.getElementById("author").value = author;
+
+      submitBtn.innerText = "Update Post";
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    }
+
+  </script>
+
+</body>
+</html>

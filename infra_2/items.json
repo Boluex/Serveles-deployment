@@ -1,0 +1,52 @@
+{
+
+	"blog":[
+	
+		{"PutRequest" : {
+		
+			"Item": {
+			
+				"postId": {"S":"post-12345"},
+				"Author": {"S":"Bob"},
+				"created_at" :{"S":"12-02-2005"},
+				"title": {"S":"Devops"},
+				"content":{"S":"Code is fun"}
+			
+			}
+
+		}},
+		{"PutRequest" : {
+
+                        "Item": {
+
+                                "postId": {"S":"post-23456"},
+                                "Author": {"S":"jane"},
+                                "created_at" :{"S":"12-03-2005"},
+                                "title": {"S":"Cloud"},
+                                "content":{"S":"Cloud is fun"}
+
+                        }
+
+                }},
+                {"PutRequest" : {
+
+                        "Item": {
+
+                                "postId": {"S":"post-34567"},
+                                "Author": {"S":"joe"},
+                                "created_at" :{"S":"12-04-2005"},
+                                "title": {"S":"Aws"},
+                                "content":{"S":"Aws is fun"}
+
+                        }
+
+                }}
+
+
+
+
+
+	
+	]
+
+}

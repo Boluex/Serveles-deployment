@@ -1,0 +1,26 @@
+{
+	"TableName": "blog",
+	"AttributeDefinitions":[
+	   {		
+		"AttributeName":"postId",
+		"AttributeType":"S"
+           },
+	   {
+                "AttributeName":"created_at",
+                "AttributeType":"S"
+           }
+	],
+	"KeySchema": [
+           {
+                "AttributeName":"postId",
+                "KeyType":"HASH"
+           },
+           {
+                "AttributeName":"created_at",
+                "KeyType":"RANGE"
+           }
+
+	],
+      "BillingMode": "PAY_PER_REQUEST"
+
+}
