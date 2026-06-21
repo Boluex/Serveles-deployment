@@ -1,3 +1,4 @@
+import os
 import json
 import logging
 import boto3
@@ -36,7 +37,7 @@ dynamodb = boto3.resource(
     aws_secret_access_key='test'
 )
 
-table = dynamodb.Table('blog')
+table = dynamodb.Table(os.environ.get('TABLE_NAME', 'cdk-blog'))
 
 
 # =========================================
